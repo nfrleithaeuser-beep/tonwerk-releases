@@ -83,8 +83,9 @@ h1 em, h2 em, .satz em { color: var(--amber); }
 .stand { margin-top: 14px; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
 
 /* Alles nach dem Anfang schiebt sich wie ein Vorhang über ihn */
-/* overflow-x: clip schneidet ab, was seitlich hinausschwebt, ohne das Stehenbleiben der Abschnitte zu stören */
-.rest { position: relative; z-index: 2; background: var(--bg); box-shadow: 0 -24px 50px rgba(0, 0, 0, .5); overflow-x: clip; margin-top: calc(-1 * var(--griff)); border-top: 1px solid var(--line2); border-radius: 22px 22px 0 0; }
+/* Hier kein overflow: Was seitlich hinausschwebt, schneiden html und body ab. In einem Kasten mit overflow-x: clip hält Safari
+   auf dem iPhone angeheftete Abschnitte nicht ruhig, sie wackeln beim Scrollen um bis zu 3 Punkte (gemessen im Simulator, iOS 27). */
+.rest { position: relative; z-index: 2; background: var(--bg); box-shadow: 0 -24px 50px rgba(0, 0, 0, .5); margin-top: calc(-1 * var(--griff)); border-top: 1px solid var(--line2); border-radius: 22px 22px 0 0; }
 /* Der obere Rand des Vorhangs schaut schon am Anfang unten ins Bild, mit einem Pfeil, der wippt: So sieht man sofort, dass es weitergeht. */
 .griff { display: flex; align-items: center; justify-content: center; gap: 14px; height: var(--griff); border-radius: 22px 22px 0 0; background: linear-gradient(#29221b, var(--bg)); color: #cfc4b3; text-decoration: none; }
 .griff i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--amber); border-radius: 50%; }
@@ -440,6 +441,7 @@ if (root.classList.contains('lebt')) {
   const band = document.querySelector('.band')
   const drin = document.querySelector('.drin')
   const blick = document.querySelector('.blick')
+  const bar = document.querySelector('.leiste i')
   const steps = [...story.querySelectorAll('.schritt')]
   const things = [...story.querySelectorAll('.ding')]
   const ticks = [...story.querySelectorAll('.takt b')]
@@ -458,7 +460,8 @@ if (root.classList.contains('lebt')) {
     const y = scrollY
     hero.style.setProperty('--h', unit(y / vh).toFixed(3))
     root.classList.toggle('unten', y > vh * 0.8)
-    root.style.setProperty('--seite', unit(y / Math.max(1, root.scrollHeight - vh)).toFixed(4))
+    // direkt am Strich: Am Wurzel-Element müsste der Browser bei jedem Bild die ganze Seite neu durchrechnen
+    bar.style.setProperty('--seite', unit(y / Math.max(1, root.scrollHeight - vh)).toFixed(4))
     // Das Video ruht, solange der Anfang überdeckt ist
     if (away !== y > vh * 1.1) {
       away = !away
