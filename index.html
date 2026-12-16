@@ -29,6 +29,7 @@
   --f-hand: 'Kalam', cursive;
   --head: clamp(130px, 12vw, 178px);
   --rand: clamp(20px, 5vw, 64px);
+  --griff: 68px;
   --weich: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,7 +54,7 @@ em { font-style: normal; }
 a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 
 /* --- Anfang: das Video im Hintergrund, darüber ein dunkler Schleier, darüber der Text. Jede Ebene bewegt sich beim Scrollen anders. --- */
-.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 540px; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 540px; padding-bottom: var(--griff); }
 .lebt .hero { position: sticky; top: 0; }
 .hero-bild { position: absolute; inset: 0; z-index: -2; background: #0c0a09 url(bilder/hero.jpg) 68% 50% / cover no-repeat; transform-origin: 70% 55%; transform: scale(calc(1.03 + var(--h, 0) * .12)); will-change: transform; }
 .hero-bild video { width: 100%; height: 100%; object-fit: cover; object-position: 68% 50%; opacity: 0; transition: opacity 1.4s; }
@@ -80,15 +81,19 @@ h1 em, h2 em, .satz em { color: var(--amber); }
 .dl.soon { color: var(--muted); background: rgba(28, 25, 22, .8); border: 1px dashed var(--line2); box-shadow: none; cursor: default; filter: none; transform: none; }
 .am-mac [data-dl="mac"]:not(.soon) { order: -1; }
 .stand { margin-top: 14px; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
-.weiter { position: absolute; left: var(--rand); bottom: 22px; display: flex; align-items: center; gap: 12px; font-family: var(--f-mono); font-size: 13px; letter-spacing: .06em; color: var(--muted); text-decoration: none; opacity: calc(1 - var(--h, 0) * 4); }
-.weiter:hover { color: var(--text); }
-.weiter i { width: 1px; height: 36px; background: linear-gradient(var(--amber) 50%, transparent 50%) 0 0 / 100% 200%; animation: tropf 1.9s ease-in-out infinite; }
-@keyframes tropf { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
-@media (max-height: 700px) { .weiter { display: none; } }
 
 /* Alles nach dem Anfang schiebt sich wie ein Vorhang über ihn */
 /* overflow-x: clip schneidet ab, was seitlich hinausschwebt, ohne das Stehenbleiben der Abschnitte zu stören */
-.rest { position: relative; z-index: 2; background: var(--bg); box-shadow: 0 -40px 70px rgba(0, 0, 0, .65); overflow-x: clip; }
+.rest { position: relative; z-index: 2; background: var(--bg); box-shadow: 0 -24px 50px rgba(0, 0, 0, .5); overflow-x: clip; margin-top: calc(-1 * var(--griff)); border-top: 1px solid var(--line2); border-radius: 22px 22px 0 0; }
+/* Der obere Rand des Vorhangs schaut schon am Anfang unten ins Bild, mit einem Pfeil, der wippt: So sieht man sofort, dass es weitergeht. */
+.griff { display: flex; align-items: center; justify-content: center; gap: 14px; height: var(--griff); border-radius: 22px 22px 0 0; background: linear-gradient(#29221b, var(--bg)); color: #cfc4b3; text-decoration: none; }
+.griff i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--amber); border-radius: 50%; }
+.griff i::before { content: ''; width: 8px; height: 8px; border: solid var(--amber); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.griff b { font-family: var(--f-label); font-weight: 800; font-size: 20px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+.griff small { font-family: var(--f-mono); font-size: 13.5px; letter-spacing: .04em; }
+.griff:hover b { color: var(--amber); }
+.lebt .griff i { animation: wipp 1.5s ease-in-out infinite; }
+@keyframes wipp { 50% { transform: translateY(6px); } }
 .innen { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; }
 h2.gross { font-family: var(--f-label); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(38px, 6.2vw, 80px); line-height: .95; text-wrap: balance; }
 /* was beim Scrollen ins Bild kommt, hebt sich an seinen Platz */
@@ -201,7 +206,7 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
   .hero-text { margin: auto 0 0; padding-bottom: 34px; transform: none; opacity: 1; }
   .hero::after { display: none; }
   .get { grid-template-columns: 1fr; }
-  .weiter { display: none; }
+  .griff small { display: none; }
   .pin { grid-template-columns: minmax(0, 1fr); gap: 26px; align-content: center; padding-top: 70px; padding-bottom: 70px; }
   .lebt .pin { padding-top: 66px; padding-bottom: 24px; }
   .schritt .nr { font-size: clamp(48px, 9vh, 72px); margin-bottom: 8px; }
@@ -244,10 +249,10 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
     </div>
     <p class="stand" data-stand style="--i:3">Kostenlos · Windows 10 oder 11</p>
   </div>
-  <a class="weiter" href="#so"><i></i>So entsteht ein Stück</a>
 </section>
 
 <div class="rest">
+  <a class="griff" href="#so"><i aria-hidden="true"></i><b>Weiter scrollen</b><small>So entsteht ein Stück</small></a>
   <section class="story" id="so">
     <div class="pin">
       <div class="kapitel">
