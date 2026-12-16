@@ -170,6 +170,25 @@ h2.gross { font-family: var(--f-label); font-weight: 800; text-transform: upperc
 .satz em { display: block; }
 .band .klein { margin-top: 22px; font-family: var(--f-mono); font-size: clamp(13px, 1.3vw, 15.5px); color: #d8cdbb; text-shadow: 0 2px 16px rgba(0, 0, 0, .9); }
 
+/* --- Ein Blick ins Programm: vier echte Bildschirmfotos. Die Reiter sehen aus wie die Spurnamen und gehen auch ohne Skript. --- */
+.blick { padding: clamp(64px, 9vw, 120px) var(--rand) 0; }
+.blick h2 { margin-bottom: 46px; }
+.schau input { position: absolute; opacity: 0; pointer-events: none; }
+.reiter { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 0 0 -7px 22px; }
+.reiter label { font-family: var(--f-hand); font-weight: 700; font-size: 19px; line-height: 1; color: #1d1711; background: var(--c); padding: 9px 16px 5px 13px; cursor: pointer; box-shadow: 0 2px 0 rgba(0, 0, 0, .5); rotate: -1.4deg; opacity: .45; transition: opacity .2s, translate .3s var(--weich); }
+.reiter label:nth-child(even) { rotate: 1.1deg; }
+.reiter label:hover { opacity: .8; }
+#schau-1:checked ~ .reiter label:nth-child(1), #schau-2:checked ~ .reiter label:nth-child(2), #schau-3:checked ~ .reiter label:nth-child(3), #schau-4:checked ~ .reiter label:nth-child(4) { opacity: 1; translate: 0 -5px; }
+#schau-1:focus-visible ~ .reiter label:nth-child(1), #schau-2:focus-visible ~ .reiter label:nth-child(2), #schau-3:focus-visible ~ .reiter label:nth-child(3), #schau-4:focus-visible ~ .reiter label:nth-child(4) { outline: 2px solid var(--text); outline-offset: 3px; }
+.fenster { display: grid; overflow: hidden; border: 1px solid var(--line2); border-radius: 14px; background: #0f0d0b; box-shadow: 0 0 0 1px rgba(255, 177, 59, .07), 0 44px 110px rgba(0, 0, 0, .7); }
+/* beim Hereinscrollen richtet sich das Fenster auf, wie ein Pult, das man zu sich klappt */
+.lebt .fenster { transform-origin: 50% 100%; transform: perspective(1700px) rotateX(calc((1 - var(--g, 1)) * 16deg)) scale(calc(.93 + var(--g, 1) * .07)); will-change: transform; }
+.fenster figure { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+#schau-1:checked ~ .fenster figure:nth-child(1), #schau-2:checked ~ .fenster figure:nth-child(2), #schau-3:checked ~ .fenster figure:nth-child(3), #schau-4:checked ~ .fenster figure:nth-child(4) { opacity: 1; visibility: visible; }
+.fenster img { width: 100%; height: auto; }
+.fenster figcaption { padding: 14px 20px 15px; border-bottom: 1px solid var(--line); background: var(--panel); font-family: var(--f-mono); font-size: 14.5px; color: var(--muted); }
+.fenster figcaption strong { color: var(--text); font-weight: 500; }
+
 /* --- Was alles drin ist: Karten mit Klebestreifen wie die Spurnamen im Programm. Dahinter treiben Spule und Kassette. --- */
 .drin { position: relative; overflow: clip; padding: clamp(70px, 10vw, 140px) var(--rand); }
 .drin h2 { margin-bottom: 54px; }
@@ -222,6 +241,11 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
   .schweb.spule { right: -96px; top: -92px; width: 210px; }
   .drin h2 { padding-right: 70px; }
   .schweb.kassette { display: none; }
+  .blick h2 { margin-bottom: 34px; }
+  .reiter { gap: 8px 9px; margin-left: 8px; }
+  .reiter label { font-size: 16.5px; padding: 8px 11px 4px 9px; }
+  .fenster { border-radius: 10px; }
+  .fenster figcaption { padding: 11px 13px 12px; font-size: 13px; }
 }
 </style>
 </head>
@@ -292,6 +316,31 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
       <div class="zeig">
         <p class="satz">Wie ein Tonstudio. <em>Nur ohne Handbuch.</em></p>
         <p class="klein">Beim ersten Start zeigt dir ein kleines Hörspiel, wie alles geht.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blick" id="blick">
+    <div class="innen">
+      <p class="ueber zeig">Ein Blick ins Programm</p>
+      <h2 class="gross zeig">So sieht <em>es aus</em></h2>
+      <div class="schau zeig">
+        <input type="radio" name="schau" id="schau-1" checked>
+        <input type="radio" name="schau" id="schau-2">
+        <input type="radio" name="schau" id="schau-3">
+        <input type="radio" name="schau" id="schau-4">
+        <div class="reiter">
+          <label for="schau-1" style="--c:#e9bd55">Studio</label>
+          <label for="schau-2" style="--c:#93c572">Skript</label>
+          <label for="schau-3" style="--c:#52bdb4">Musik</label>
+          <label for="schau-4" style="--c:#e58159">Geräusche</label>
+        </div>
+        <div class="fenster">
+          <figure><figcaption><strong>Das Studio.</strong> Jede Stimme, die Musik und die Geräusche liegen auf einer eigenen Spur.</figcaption><img src="bilder/blick-studio.webp" alt="Tonwerk, das Studio: fünf Spuren mit Stimmen, Geräuschen und Musik untereinander, oben die Knöpfe zum Abspielen und Aufnehmen" width="2000" height="1270" loading="lazy" decoding="async"></figure>
+          <figure><figcaption><strong>Das Skript.</strong> Rollen verteilen und das Hörspiel Satz für Satz aufnehmen.</figcaption><img src="bilder/blick-skript.webp" alt="Tonwerk, das Skript: ein Hörspiel mit Szenen und Sätzen, daneben die Rollen" width="2000" height="1270" loading="lazy" decoding="async"></figure>
+          <figure><figcaption><strong>Die Musik.</strong> Beschreiben, was du brauchst, und den Song erzeugen lassen.</figcaption><img src="bilder/blick-musik.webp" alt="Tonwerk, die Musik: ein Song mit seinen Abschnitten und den erzeugten Fassungen" width="2000" height="1270" loading="lazy" decoding="async"></figure>
+          <figure><figcaption><strong>Die Geräusche.</strong> Suchen, anhören und ins Stück legen.</figcaption><img src="bilder/blick-geraeusche.webp" alt="Tonwerk, die Geräusche: Suchtreffer zum Anhören und die eigene Sammlung" width="2000" height="1270" loading="lazy" decoding="async"></figure>
+        </div>
       </div>
     </div>
   </section>
@@ -390,6 +439,7 @@ if (root.classList.contains('lebt')) {
   const story = document.querySelector('.story')
   const band = document.querySelector('.band')
   const drin = document.querySelector('.drin')
+  const blick = document.querySelector('.blick')
   const steps = [...story.querySelectorAll('.schritt')]
   const things = [...story.querySelectorAll('.ding')]
   const ticks = [...story.querySelectorAll('.takt b')]
@@ -430,6 +480,8 @@ if (root.classList.contains('lebt')) {
     }
     band.style.setProperty('--b', through(band, vh).toFixed(3))
     drin.style.setProperty('--d', through(drin, vh).toFixed(3))
+    // 0, wenn der Abschnitt unten ins Bild kommt; 1, wenn seine Überschrift oben angekommen ist
+    blick.style.setProperty('--g', unit((vh - blick.getBoundingClientRect().top) / vh).toFixed(3))
   }
   const ask = () => {
     if (!asked) requestAnimationFrame(frame)
