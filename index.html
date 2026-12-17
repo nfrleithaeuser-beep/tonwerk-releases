@@ -79,7 +79,16 @@ h1 em, h2 em, .satz em { color: var(--amber); }
 .dl b { display: block; font-family: var(--f-label); font-weight: 800; font-size: 27px; letter-spacing: .1em; text-transform: uppercase; line-height: 1.1; }
 .dl small { display: block; margin-top: 5px; font-family: var(--f-mono); font-size: 13px; opacity: .8; overflow-wrap: anywhere; }
 .dl.soon { color: var(--muted); background: rgba(28, 25, 22, .8); border: 1px dashed var(--line2); box-shadow: none; cursor: default; filter: none; transform: none; }
+/* Am eigenen Rechner steht der passende Knopf vorn und leuchtet, der andere tritt zurück. So lädt niemand aus Versehen die Datei für das andere System. */
 .am-mac [data-dl="mac"]:not(.soon) { order: -1; }
+.am-win [data-dl="mac"]:not(.soon), .am-mac .get:has([data-dl="mac"]:not(.soon)) [data-dl="win"] { color: var(--text); background: rgba(28, 25, 22, .8); border-color: var(--line2); box-shadow: none; }
+/* Nur unter Windows: was zu tun ist, wenn das blaue Fenster „Der Computer wurde durch Windows geschützt“ kommt. Steht bei den Knöpfen, weil man es genau dort braucht. */
+.tipp-win { display: none; margin-top: 12px; max-width: 720px; padding-left: 10px; border-left: 3px solid var(--amber); font-size: 14px; }
+.am-win .tipp-win { display: block; }
+/* Die Zeile mehr braucht Platz: Auf niedrigen Bildschirmen (1366 × 768 und kleiner) ragte sie sonst unten aus dem Bild. */
+.am-win .hero-text { padding-bottom: 20px; }
+/* Ist der Bildschirm selbst dafür zu niedrig, weicht die Zeile mit der Fassung. Sie steht auch im Knopf und unten bei den Schritten. */
+@media (min-width: 861px) and (max-height: 599px) { .am-win .hero-text .stand { display: none; } }
 .stand { margin-top: 14px; font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
 
 /* Alles nach dem Anfang schiebt sich wie ein Vorhang über ihn */
@@ -272,6 +281,7 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
       <a class="dl" data-dl="win" href="https://github.com/nfrleithaeuser-beep/tonwerk-releases/releases/latest"><b>Für Windows laden</b><small>Zur neuesten Fassung</small></a>
       <a class="dl soon" data-dl="mac" aria-disabled="true"><b>Für Mac laden</b><small>Die Mac-Fassung folgt</small></a>
     </div>
+    <p class="tipp-win" style="--i:3">Windows warnt beim ersten Start: erst auf <strong>„Weitere Informationen“</strong> klicken, dann auf <strong>„Trotzdem ausführen“</strong>.</p>
     <p class="stand" data-stand style="--i:3">Kostenlos · Windows 10 oder 11</p>
   </div>
 </section>
@@ -376,7 +386,7 @@ footer div { max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--line
           <h3>Unter Windows</h3>
           <ol>
             <li><strong>Datei laden</strong> und doppelt anklicken.</li>
-            <li>Windows fragt beim ersten Mal nach. Klick auf <strong>„Weitere Informationen“</strong> und dann auf <strong>„Trotzdem ausführen“</strong>.</li>
+            <li>Windows zeigt beim ersten Mal ein blaues Fenster mit einer Warnung, weil es Tonwerk noch nicht kennt. Klick dort auf <strong>„Weitere Informationen“</strong> und dann auf <strong>„Trotzdem ausführen“</strong>.</li>
             <li>Tonwerk startet von selbst und zeigt dir an einem kleinen Hörspiel, wie alles geht.</li>
           </ol>
         </div>
@@ -429,7 +439,9 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     document.getElementById('fuss').textContent = 'Tonwerk · Windows 10 oder 11' + (mac ? ' · macOS 13 oder neuer' : '')
   })
   .catch(() => {})
+// Am Handy trifft keins von beiden zu: Dort bleiben beide Knöpfe gleich.
 if (/Mac/i.test(navigator.platform)) document.body.classList.add('am-mac')
+else if (/Win/i.test(navigator.platform)) document.body.classList.add('am-win')
 
 // Bewegung beim Scrollen. Das Skript rechnet nur aus, wie weit jeder Abschnitt durchs Bild ist, und schreibt das als
 // Zahl von 0 bis 1 an den Abschnitt (--h, --p, --b, --d). Was sich daraufhin wie bewegt, steht oben im CSS.
