@@ -155,13 +155,17 @@ let klangAus = () => {}
   new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; if (sichtbar) weck(); else klangAus() }).observe(spruch.parentElement)
 }
 
+/** Lädt ein Video ganz und spielt es aus dem Speicher: Safari verlangt sonst Teilabrufe, und die liefert Cloudflare Pages nicht. */
+const holeVideo = (v, url) => fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status)))).then(URL.createObjectURL).catch(() => url).then((u) => { v.src = u })
+
 /* ---------- Songs: Das Video läuft nur, solange man es sieht ---------- */
 {
   const v = $('#lied')
-  let zuSehen = false
+  let zuSehen = false, geholt = false
   const lauf = () => {
     if (!zuSehen || still) return v.pause()
-    if (!v.src) v.src = v.dataset.src
+    if (!geholt) { geholt = true; holeVideo(v, v.dataset.src).then(lauf) }
+    if (!v.src) return
     if (v.paused) v.play().then(() => v.classList.add('da'), () => {}) // Ohne Abspielen bleibt das Standbild darunter stehen.
   }
   if (lebt && !navigator.connection?.saveData) {
@@ -369,7 +373,8 @@ if (lebt) {
       springe() { pos = this.ziel },
       lade(k) {
         if (sparsam || schleifen[k]) return
-        schleifen[k] = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', src: `film/schleife-${ab + k}${hochkant.matches ? '-klein' : ''}.mp4` })
+        schleifen[k] = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto' })
+        holeVideo(schleifen[k], `film/schleife-${ab + k}${hochkant.matches ? '-klein' : ''}.mp4`)
       },
       leere() { dran?.pause(); dran = null; mix = 0; schleifen.length = 0 },
       ruh() { dran?.pause() },
@@ -386,7 +391,7 @@ if (lebt) {
         }
         const s = this.ziel === pos && !still ? schleifen[pos] : null
         if (!mix && dran !== s) { dran?.pause(); dran = s ?? null; if (s) s.currentTime = 0 }
-        if (s && dran === s && s.paused && !s.gesperrt) s.play().catch((e) => { if (e.name === 'NotAllowedError') s.gesperrt = true }) // Stromsparmodus: Dann bleibt das Standbild.
+        if (s?.src && dran === s && s.paused && !s.gesperrt) s.play().catch((e) => { if (e.name === 'NotAllowedError') s.gesperrt = true }) // Stromsparmodus: Dann bleibt das Standbild.
         const an = !!s && dran === s && s.readyState > 1 && !s.paused
         mix = klemm(mix + (an ? dt : -dt) / 0.35)
         const i = nr(pos), jetzt = `${i} ${mix} ${mix ? dran.currentTime : ''}`
